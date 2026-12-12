@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PIXEL BASEBALL 2</title><style>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PIXEL BASEBALL 2.1</title><style>
 *{box-sizing:border-box}body{background:#182b25;color:#eef4dc;font:14px system-ui,sans-serif;margin:0;padding:12px}.game{max-width:600px;margin:auto;background:#10221e;padding:12px;border:1px solid #526954;border-radius:10px}.score{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 9px}.score div{background:#253e32;padding:6px;text-align:center;font-size:11px;color:#b9cbb3}.score b{display:block;font-size:21px;color:#fff2b8}.field{position:relative}canvas{width:100%;display:block;image-rendering:pixelated;border:2px solid #748c65;background:#254b35;aspect-ratio:4/3;outline:none}.controls{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:8px}.controls span{min-width:38px;color:#b9cbb3;font-size:12px}button,select{font:inherit;color:#e7efdb;background:#304a3d;border:1px solid #5f7862;border-radius:5px;padding:8px;min-height:36px;cursor:pointer;touch-action:manipulation}button[aria-pressed=true]{background:#e9dba1;color:#17251c;border-color:#e9dba1}button:disabled{opacity:.65;cursor:default}button:focus-visible,select:focus-visible{outline:2px solid #ffdf85}.main{width:100%;margin-top:9px;background:#e9cb70;color:#1c281b;font-weight:800;font-size:17px}.status{min-height:42px;color:#fff2c4;margin-top:8px;line-height:1.45}.small{font-size:11px;color:#b9cbb3;line-height:1.5;margin:7px 0 0}.meter{height:9px;background:#31483a;position:relative;margin-top:7px;border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;width:0%;background:#c8df89}.meter em{position:absolute;top:0;bottom:0;left:82%;width:8%;background:#fff2a8;opacity:.65}.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head b{letter-spacing:1px}.head select{max-width:155px}
 
 .score{grid-template-columns:repeat(6,minmax(0,1fr))}.score div{padding:5px 2px;font-size:9px}.score b{font-size:19px}.controls label{display:flex;align-items:center;gap:5px;font-size:12px}.run-controls{padding:7px;background:#22382d;border-radius:5px}.run-controls button{flex:1}.run-info{color:#c7dcc2;font:11px system-ui,sans-serif;min-height:16px;margin:5px 0}.head small{color:#b6c9ac;font-weight:400;font-size:10px}.meter em{left:79%;width:18%}.head select{max-width:145px}.controls button{min-width:43px}.small{overflow-wrap:anywhere}input[type=checkbox]{accent-color:#ebd184}
-</style></head><body><div class="game" id="pbGame"><div class="head"><b>PIXEL BASEBALL <small>v2 / FIELDING AI</small></b><select id="pbDiff" aria-label="守備難易度"><option value="0" selected>守備：ゆるめ</option><option value="1">守備：通常</option><option value="2">守備：黄金期中日</option></select></div>
+
+.base-setup{min-width:0;margin:9px 0 0;padding:7px 8px 8px;border:1px solid #526954;border-radius:5px;background:#22382d}.base-setup legend{font-size:11px;color:#c7dcc2;padding:0 5px}.base-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.base-options label{display:flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border:1px solid #5f7862;border-radius:4px;background:#304a3d;font-size:13px;cursor:pointer;touch-action:manipulation}.base-options label:has(input:checked){background:#e9dba1;color:#17251c;border-color:#e9dba1}.base-options label:has(input:disabled){cursor:default;opacity:.8}.base-options input{width:16px;height:16px;margin:0}.base-help{font-size:10px;line-height:1.5;color:#b9cbb3;margin:5px 0 0}
+</style></head><body><div class="game" id="pbGame"><div class="head"><b>PIXEL BASEBALL <small>v2.1 / FIELDING AI</small></b><select id="pbDiff" aria-label="守備難易度"><option value="0" selected>守備：ゆるめ</option><option value="1">守備：通常</option><option value="2">守備：黄金期中日</option></select></div>
 <div class="score"><div>INNING<b id="pbIn">1</b></div><div>RUNS<b id="pbRun">0</b></div><div>OUTS<b id="pbOut">0</b></div><div>STRIKES<b id="pbSt">0</b></div><div>HITS<b id="pbHits">0</b></div><div>ERRORS<b id="pbErr">0</b></div></div>
+<fieldset class="base-setup"><legend>走者配置 / シミュレーション</legend><div class="base-options"><label><input type="checkbox" id="pbBase1">1塁</label><label><input type="checkbox" id="pbBase2">2塁</label><label><input type="checkbox" id="pbBase3">3塁</label></div><p class="base-help" id="pbBaseHelp">投球前・プレー終了後に自由に走者を配置できます。</p></fieldset>
 <div class="field"><canvas id="pbCanvas" width="400" height="300" aria-label="見下ろし野球ゲーム"></canvas></div><div class="meter"><i id="pbMeter"></i><em></em></div>
 <div class="controls" id="pbAim"><span>方向</span><button data-v="-1" aria-pressed="false">左</button><button data-v="0" aria-pressed="true">中</button><button data-v="1" aria-pressed="false">右</button><label>速度 <select id="pbPace"><option value="1">1×</option><option value="1.45" selected>1.45×</option><option value="2">2×</option></select></label></div>
 <div class="controls" id="pbLoft"><span>打ち方</span><button data-v="0" aria-pressed="false">ゴロ</button><button data-v="1" aria-pressed="true">ライナー</button><button data-v="2" aria-pressed="false">フライ</button></div>
@@ -21,11 +24,22 @@ function makeGame(rand=Math.random){
  function say(m){s.msg=m}
  function resetField(){s.f=homes.map(([x,y,name])=>({x,y,hx:x,hy:y,name,vx:0,vy:0,wander:rand()*Math.PI*2,role:'待機',target:{x,y}}))}
  resetField();
+ // One source of truth for the field and the scenario controls.
+ function canEditBases(){return s.phase==='ready'||s.phase==='result'}
+ function occupiedBases(){
+  if(s.phase!=='live'||!s.p)return s.bases.slice();
+  return [1,2,3].map(i=>s.p.runners.some(r=>!r.out&&!r.scored&&Math.abs(r.s-i)<=EPS));
+ }
+ function setBase(index,occupied){
+  if(!canEditBases()||!Number.isInteger(index)||index<0||index>2)return false;
+  s.bases[index]=!!occupied;return true;
+ }
  function start(){
-  if(s.outs>=3){s.inning++;s.outs=0;s.strikes=0;s.bases=[false,false,false]}
+  // Third-out cleanup happens in finish(); later selections are the next inning's setup.
+  if(s.outs>=3){s.inning++;s.outs=0;s.strikes=0}
   resetField();s.p=null;s.result='';s.pitchT=0;s.pitchDuration=.84+rand()*.22;s.ball={x:200,y:218,z:7};s.phase='pitch';say('投球中…黄色いタイミング帯でスイング！');
  }
- function finish(kind,msg){s.phase='result';s.result=kind;say(msg+(s.outs>=3?'　3アウト、チェンジ！':''))}
+ function finish(kind,msg){if(s.outs>=3)s.bases=[false,false,false];s.phase='result';s.result=kind;say(msg+(s.outs>=3?'　3アウト、チェンジ！':''))}
  function miss(){s.strikes++;if(s.strikes>=3){s.outs++;s.strikes=0;finish('OUT','三振！')}else finish('STRIKE','空振り。タイミングを合わせよう。')}
  function runner(origin,id){return {origin,id,s:origin,goal:origin,reached:origin,forced:origin,speed:55+rand()*7,out:false,scored:false}}
  function rpos(r){const u=clamp(r.s,0,4),i=Math.min(3,Math.floor(u));return{x:mix(B[i].x,B[i+1].x,u-i),y:mix(B[i].y,B[i+1].y,u-i)}}
@@ -285,7 +299,7 @@ function makeGame(rand=Math.random){
   else p.settle=0;
   if(p.age>14){for(const r of liveRunners()){r.s=r.reached;r.goal=r.reached}finishPlay('プレー終了（時間上限）')}
  }
- return{s,H,B,R,L,cfg,clamp,dist,rpos,action,start,swing,step,advance,hold,setAuto};
+ return{s,H,B,R,L,cfg,clamp,dist,rpos,action,start,swing,step,advance,hold,setAuto,canEditBases,occupiedBases,setBase};
 }
 function mountGame(g,doc,raf){
  const s=g.s,H=g.H,B=g.B,R=g.R,$=id=>doc.getElementById(id),cv=$('pbCanvas'),ctx=cv.getContext('2d');
@@ -296,6 +310,14 @@ function mountGame(g,doc,raf){
  $('pbMain').addEventListener('click',()=>{s.diff=Number($('pbDiff').value);g.action()});
  $('pbAdvance').addEventListener('click',()=>g.advance());$('pbHold').addEventListener('click',()=>g.hold());
  $('pbAuto').addEventListener('change',()=>g.setAuto($('pbAuto').checked));
+ for(let i=0;i<3;i++){
+  const input=$('pbBase'+(i+1));
+  input.addEventListener('change',()=>{
+   g.setBase(i,input.checked);
+   input.checked=g.occupiedBases()[i];
+   refresh();
+  });
+ }
  $('pbPace').addEventListener('change',()=>{s.pace=Number($('pbPace').value)});
  doc.addEventListener('keydown',e=>{
   if(e.repeat||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
@@ -322,7 +344,7 @@ function mountGame(g,doc,raf){
   ctx.beginPath();ctx.arc(H.x,H.y,R,-3*Math.PI/4,-Math.PI/4);ctx.strokeStyle='#a6b78c';ctx.lineWidth=5;ctx.stroke();
   poly([H,B[1],B[2],B[3]],'#ac8055');poly([{x:200,y:253},{x:236,y:217},{x:200,y:181},{x:164,y:217}],'#4c8248');circle(200,218,10,'#b88c60');
   line(H,{x:44,y:114},'#f4e2b3');line(H,{x:356,y:114},'#f4e2b3');base(H,false);
-  for(let i=1;i<=3;i++)base(B[i],live()?s.p.runners.some(r=>!r.out&&!r.scored&&Math.abs(r.s-i)<.07):s.bases[i-1]);
+  const occupied=g.occupiedBases();for(let i=1;i<=3;i++)base(B[i],occupied[i-1]);
   txt('LF',72,104,'#dfc69a',9);txt('CF',200,39,'#dfc69a',9);txt('RF',328,104,'#dfc69a',9);
   if(live()&&s.p.plan&&s.p.carrier<0&&!s.p.throw&&!s.p.tag){
    const pt=s.p.plan.target;ctx.strokeStyle='#c3e3a0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(pt.x,pt.y,7,0,Math.PI*2);ctx.stroke();
@@ -339,10 +361,12 @@ function mountGame(g,doc,raf){
  }
  let prevUI='';
  function refresh(){
-  const p=s.p,main=$('pbMain'),state=JSON.stringify([s.inning,s.runs,s.outs,s.strikes,s.hits,s.errors,s.phase,s.msg,s.auto,p?.manual,p?.runners?.map(r=>[r.id,r.goal,r.out,r.scored]),s.result]);
+  const p=s.p,main=$('pbMain'),occupied=g.occupiedBases(),editable=g.canEditBases(),state=JSON.stringify([s.inning,s.runs,s.outs,s.strikes,s.hits,s.errors,s.phase,s.msg,s.auto,p?.manual,p?.runners?.map(r=>[r.id,r.goal,r.out,r.scored]),s.result,occupied]);
   if(state!==prevUI){
    prevUI=state;for(const [id,v] of [['pbIn',s.inning],['pbRun',s.runs],['pbOut',s.outs],['pbSt',s.strikes],['pbHits',s.hits],['pbErr',s.errors]])$(id).textContent=v;
    main.textContent=s.phase==='pitch'?'スイング！':s.phase==='ready'?'投球する':s.phase==='result'?(s.outs>=3?'次のイニング':'次の投球'):'プレー中…';main.disabled=live();
+   for(let i=0;i<3;i++){const input=$('pbBase'+(i+1));input.checked=occupied[i];input.disabled=!editable;}
+   $('pbBaseHelp').textContent=!editable?'プレー中は実際に塁にいる走者と自動同期（塁間を移動中はチェックなし）。':s.outs>=3?'次のイニングの初期走者を設定できます。':'投球前・プレー終了後に自由に走者を配置できます。';
    $('pbMsg').textContent=s.msg;$('pbAdvance').disabled=!live();$('pbHold').disabled=!live();$('pbDiff').disabled=live()||s.phase==='pitch';
    for(const id of ['pbAim','pbLoft'])for(const b of $(id).querySelectorAll('button'))b.disabled=live();
    $('pbRunStatus').textContent=live()?(p.manual?'手動指示':'自動走塁')+'｜'+p.runners.filter(r=>!r.out&&!r.scored).map(r=>'R'+r.id+'→'+(r.goal===4?'本':r.goal)).join(' / '):'走塁指示は打球が出てから使えます。';
