@@ -15,7 +15,7 @@
 function makeGame(rand=Math.random){
  const H={x:200,y:270}, B=[H,{x:253,y:217},{x:200,y:164},{x:147,y:217},H], R=220,G=115,L=Math.hypot(53,53),EPS=1e-5;
  const homes=[[200,218,'P'],[259,207,'1B'],[237,158,'2B'],[163,158,'SS'],[141,207,'3B'],[102,133,'LF'],[200,91,'CF'],[298,133,'RF'],[200,282,'C']];
- const cfg=[{speed:68,accel:290,reaction:.25,reach:8,throwSpeed:180,windup:.23,error:.10},{speed:86,accel:370,reaction:.14,reach:9,throwSpeed:220,windup:.17,error:.045},{speed:110,accel:480,reaction:.055,reach:10,throwSpeed:265,windup:.12,error:.012}];
+ const cfg=[{"speed":48,"accel":225,"reaction":0.43,"reach":6,"throwSpeed":133,"windup":0.38,"error":0.06},{"speed":74,"accel":325,"reaction":0.21,"reach":8,"throwSpeed":190,"windup":0.24,"error":0.035},{"speed":110,"accel":480,"reaction":0.055,"reach":10,"throwSpeed":265,"windup":0.12,"error":0.012}];
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mix=(a,b,t)=>a+(b-a)*t;
  const s={phase:'ready',aim:0,loft:1,diff:0,inning:1,runs:0,outs:0,strikes:0,hits:0,errors:0,bases:[false,false,false],f:[],ball:null,p:null,pitchT:0,pitchDuration:1,result:'',msg:'方向と打ち方を選び、投球後にスイング！',auto:true,pace:1.45,clock:0};
  function say(m){s.msg=m}
@@ -27,7 +27,7 @@ function makeGame(rand=Math.random){
  }
  function finish(kind,msg){s.phase='result';s.result=kind;say(msg+(s.outs>=3?'　3アウト、チェンジ！':''))}
  function miss(){s.strikes++;if(s.strikes>=3){s.outs++;s.strikes=0;finish('OUT','三振！')}else finish('STRIKE','空振り。タイミングを合わせよう。')}
- function runner(origin,id){return {origin,id,s:origin,goal:origin,reached:origin,forced:origin,speed:43+rand()*6,out:false,scored:false}}
+ function runner(origin,id){return {origin,id,s:origin,goal:origin,reached:origin,forced:origin,speed:55+rand()*7,out:false,scored:false}}
  function rpos(r){const u=clamp(r.s,0,4),i=Math.min(3,Math.floor(u));return{x:mix(B[i].x,B[i+1].x,u-i),y:mix(B[i].y,B[i+1].y,u-i)}}
  function liveRunners(){return s.p.runners.filter(r=>!r.out&&!r.scored).sort((a,b)=>b.origin-a.origin)}
  function activateForces(){for(const r of liveRunners())r.goal=Math.max(r.goal,r.forced)}
@@ -35,9 +35,9 @@ function makeGame(rand=Math.random){
   const err=s.pitchT-s.pitchDuration*.88;
   if(Math.abs(err)>.225){miss();return}
   const q=clamp(1-Math.abs(err)/.225,0,1), a=clamp(s.aim*35+err*48,-43,43)*Math.PI/180;
-  const vz=[0,55,115][s.loft]+(s.loft===2?10*q:0),airT=vz?2*vz/G:0;
+  const vz=[0,43,115][s.loft]+(s.loft===2?10*q:0),airT=vz?2*vz/G:0;
   const range=s.loft===1?112+130*q:125+170*q;
-  const speed=s.loft===0?153+112*q:range/airT;
+  const speed=s.loft===0?185+135*q:range/airT;
   s.ball={x:H.x,y:H.y,z:0,vx:Math.sin(a)*speed,vy:-Math.cos(a)*speed,vz,air:vz>0,touched:vz===0,hr:false};
   const runners=[runner(0,0)];for(let i=0;i<3;i++)if(s.bases[i])runners.push(runner(i+1,i+1));
   let chain=true;for(let i=0;i<4;i++){const r=runners.find(v=>v.origin===i);if(!r){chain=false;continue}if(chain)r.forced=i+1}
